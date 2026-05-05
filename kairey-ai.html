@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KaiRey | AI agents and workflows that actually do legal work</title>
+<meta name="description" content="KaiRey builds custom AI agents and workflows designed around your specific work. Real agents, real efficiency, real speed for legal teams." />
+<style>
+  :root {
+    --bg: #060814;
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel-border: rgba(255, 255, 255, 0.09);
+    --text: #e8ecff;
+    --muted: #8a93b8;
+    --accent: #7c5cff;
+    --accent-2: #22d3ee;
+    --accent-3: #f0abfc;
+    --glow: 0 0 60px rgba(124, 92, 255, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.55; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  .bg-fx {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(1200px 800px at 80% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgba(34, 211, 238, 0.15), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(240, 171, 252, 0.10), transparent 60%),
+      var(--bg);
+  }
+  .grid-fx {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 30%, black 25%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 25%, transparent 75%);
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(6, 8, 20, 0.55);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; max-width: 1080px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: -0.02em; font-size: 18px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: conic-gradient(from 220deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+    box-shadow: var(--glow);
+    position: relative;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; inset: 5px; border-radius: 5px; background: var(--bg);
+  }
+  .brand-text .kai { color: var(--text); }
+  .brand-text .rey { color: var(--accent-2); }
+  .nav-cta {
+    padding: 10px 18px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white; font-weight: 600; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(124, 92, 255, 0.35);
+    transition: transform .15s ease;
+  }
+  .nav-cta:hover { transform: translateY(-1px); }
+
+  .hero { padding: 140px 0 120px; text-align: center; }
+  h1 {
+    font-size: clamp(40px, 6.2vw, 72px);
+    font-weight: 600; letter-spacing: -0.035em; line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 0%, #b9c0e0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin: 0 auto 28px;
+    max-width: 920px;
+  }
+  h1 .accent {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 60%, var(--accent-3) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { font-size: clamp(17px, 1.7vw, 21px); color: var(--muted); max-width: 680px; margin: 0 auto 44px; line-height: 1.55; }
+
+  .btn-primary, .btn-ghost {
+    padding: 15px 28px; border-radius: 12px; font-weight: 600; font-size: 15px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: white;
+    box-shadow: 0 12px 32px rgba(124, 92, 255, 0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(124, 92, 255, 0.55); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+  section { padding: 110px 0; }
+  .eyebrow {
+    color: var(--accent-2); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 18px;
+    display: inline-block;
+  }
+  h2 {
+    font-size: clamp(28px, 3.6vw, 40px); font-weight: 600; letter-spacing: -0.025em;
+    line-height: 1.15; margin-bottom: 24px;
+  }
+  .body-lg {
+    font-size: clamp(17px, 1.5vw, 19px); color: #c5cbe5;
+    line-height: 1.65;
+  }
+  .body-lg + .body-lg { margin-top: 18px; }
+
+  .problem { text-align: left; max-width: 780px; margin: 0 auto; }
+  .problem .body-lg .em {
+    color: var(--text); font-weight: 500;
+    background: linear-gradient(120deg, rgba(124,92,255,0.18), rgba(34,211,238,0.12));
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  .build-head { text-align: center; margin-bottom: 56px; }
+  .build-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .build-cards { grid-template-columns: 1fr; } }
+  .build-card {
+    padding: 36px 30px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .build-card:hover { transform: translateY(-4px); border-color: rgba(124, 92, 255, 0.4); }
+  .build-card .step-num {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.18em;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 18px;
+  }
+  .build-card h3 {
+    font-size: 20px; font-weight: 600; letter-spacing: -0.015em;
+    margin-bottom: 12px;
+  }
+  .build-card p {
+    color: var(--muted); font-size: 15px; line-height: 1.65;
+  }
+
+  .why { text-align: center; max-width: 820px; margin: 0 auto; }
+  .why h2 {
+    font-size: clamp(32px, 4.2vw, 48px);
+    line-height: 1.2;
+    background: linear-gradient(180deg, #ffffff 0%, #b9c0e0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 32px;
+  }
+  .why-line { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.55; color: #c5cbe5; }
+  .why-line + .why-line { margin-top: 20px; }
+  .why-line .accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-weight: 500;
+  }
+
+  .cta-section { text-align: center; padding: 100px 0 120px; }
+  .cta-section h2 {
+    font-size: clamp(32px, 4.4vw, 52px);
+    background: linear-gradient(135deg, #ffffff 0%, #c8bfff 60%, #22d3ee 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 20px;
+  }
+  .cta-sub { color: var(--muted); font-size: 17px; margin: 0 auto 36px; max-width: 540px; }
+
+  footer {
+    padding: 36px 0; border-top: 1px solid rgba(255,255,255,0.06);
+    color: var(--muted); font-size: 13px;
+  }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .footer-disclaimer {
+    max-width: 1080px; margin: 24px auto 0; padding: 0 28px;
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+    opacity: 0.8; max-width: 820px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-fx"></div>
+<div class="grid-fx"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-mark"></span>
+      <span class="brand-text"><span class="kai">Kai</span><span class="rey">Rey</span></span>
+    </a>
+    <a href="waitlist.html" class="nav-cta">Join waitlist</a>
+  </div>
+</nav>
+
+<header class="hero container">
+  <h1>AI agents and workflows that <span class="accent">actually do</span> legal work.</h1>
+  <p class="lede">We build custom AI agents and workflows that create real efficiency for legal teams. Designed around your specific work, your process, and your standards.</p>
+  <a href="waitlist.html" class="btn-primary">Join the waitlist →</a>
+</header>
+
+<section id="problem">
+  <div class="container problem">
+    <span class="eyebrow">The problem</span>
+    <h2>Most legal AI demos beautifully and changes nothing.</h2>
+    <p class="body-lg">The market is full of platforms that promise transformation, and pilots that quietly die six months in. Adoption stalls. Workflows revert. The efficiency on the slide deck never lands in the work.</p>
+    <p class="body-lg">The reason is rarely the model. It's that the tools weren't built for your specific work, your team's actual process, or the regulatory environment your practice lives in. Generic platforms fit you into their framework. We build the other way around, starting from your workflow, your compliance obligations, and your <span class="em">definition of done</span>.</p>
+    <p class="body-lg">That's the difference between a demo and a deployment.</p>
+  </div>
+</section>
+
+<section id="build">
+  <div class="container">
+    <div class="build-head">
+      <span class="eyebrow">How we work</span>
+      <h2>From your workflow, to a working agent.</h2>
+    </div>
+    <div class="build-cards">
+
+      <div class="build-card">
+        <div class="step-num">01</div>
+        <h3>Sit with the work</h3>
+        <p>We start by watching how your team actually operates. We map the real workflow, not the one on paper, and pinpoint where the right agents and workflows create the most leverage.</p>
+      </div>
+
+      <div class="build-card">
+        <div class="step-num">02</div>
+        <h3>Design and build</h3>
+        <p>We design the agents and workflows specific to your practice and build them on top of your existing stack. Iterations are short, feedback is constant, and the team that uses it shapes it.</p>
+      </div>
+
+      <div class="build-card">
+        <div class="step-num">03</div>
+        <h3>Deploy and prove</h3>
+        <p>We don't ship and walk away. We measure adoption and tune until efficiency shows up in turnaround times, billed hours, and the day-to-day of your team.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="container why">
+    <span class="eyebrow">Why KaiRey</span>
+    <h2>Not a platform.<br/>Not a law firm.<br/>A build partner.</h2>
+    <p class="why-line">We sit at the rare intersection of <span class="accent">deep legal expertise and hands-on AI implementation</span>. The combination you need to build agents and workflows that actually ship and actually get used.</p>
+    <p class="why-line">We're builders. We're not your lawyers, but we're the ones to <span class="accent">attack the blockers in legal</span>. Nothing we deliver is legal advice. We're the team that builds the agents and workflows your lawyers will trust.</p>
+    <p class="why-line">If you want real efficiency, real adoption, real speed, we build it with you.</p>
+  </div>
+</section>
+
+<section id="contact" class="cta-section">
+  <div class="container">
+    <h2>Get on the waitlist.</h2>
+    <p class="cta-sub">We're onboarding a small set of early partners. Tell us about your team and the workflow you'd most like to kill.</p>
+    <a href="waitlist.html" class="btn-primary">Join the waitlist →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <div>© 2026 KaiRey. All rights reserved.</div>
+    <div>Real agents. Real workflows. Real speed.</div>
+  </div>
+  <div class="footer-disclaimer">
+    <strong style="color: #c5cbe5;">Important:</strong> KaiRey builds AI agents and workflows for legal teams. KaiRey is not a law firm, does not provide legal advice or legal representation, and no attorney-client relationship is formed by engaging KaiRey or by use of this website. For legal advice, consult a licensed attorney in your jurisdiction.
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll for in-page anchors
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id.length > 1) {
+        const el = document.querySelector(id);
+        if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
